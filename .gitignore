@@ -1,0 +1,46 @@
+# Local books and documents used for manual testing
+*.epub
+*.mobi
+*.azw
+*.azw3
+*.pdf
+
+# Credentials and private configuration
+.env
+.env.*
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+credentials*.json
+secrets*.json
+
+# Local reading data, browser sessions, and databases
+*.db
+*.sqlite
+*.sqlite3
+*.har
+storageState*.json
+storage-state*.json
+epub-reader-progress*.json
+
+# Local tools and generated files
+.agents/
+.codex/
+.vscode/
+.idea/
+node_modules/
+coverage/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Local archives may contain books or private data
+*.zip
+*.7z
+*.rar

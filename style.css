@@ -251,12 +251,83 @@ body {
 .viewer {
     flex-grow: 1;
     min-height: 0;
+    position: relative;
+    overflow: hidden;
     background-color: var(--bg-secondary);
     transition: background-color 0.35s var(--ease-spring);
 }
 
-/* epub.js 注入的容器与 iframe 铺满 */
-.viewer > div { height: 100%; }
+/* 新书先在等尺寸隐藏层完成排版，成功后再替换当前书。 */
+.viewer-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.viewer-stage--pending {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.viewer-stage > div { height: 100%; }
+
+.viewer-stage > .mobi-view {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.viewer-stage > .text-view {
+    height: 100%;
+    overflow: auto;
+    color: #322c26;
+    background: #fffdf8;
+    scrollbar-color: var(--accent-border) transparent;
+}
+
+.viewer-stage > .text-view[data-theme="dark"] {
+    color: #e7e0d5;
+    background: #191816;
+}
+
+.text-content {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 36px clamp(16px, 3vw, 44px) 70px;
+    font-size: 17px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.text-content p { margin: 0 0 1.25em; white-space: pre-wrap; }
+.text-view--markdown .text-content p { white-space: normal; }
+.text-content h1, .text-content h2, .text-content h3,
+.text-content h4, .text-content h5, .text-content h6 {
+    line-height: 1.35;
+    margin: 1.6em 0 0.7em;
+}
+.text-content a { color: var(--accent); }
+.text-content blockquote { margin: 1.2em 0; padding-left: 1em; border-left: 3px solid var(--accent-border); opacity: 0.85; }
+.text-content pre { overflow: auto; padding: 1em; border-radius: 10px; background: var(--control-bg); }
+.text-content code, .text-content pre { font-family: Consolas, ui-monospace, monospace; }
+.text-content table { display: block; overflow: auto; border-collapse: collapse; margin: 1em 0; }
+.text-content th, .text-content td { padding: 0.35em 0.7em; border: 1px solid var(--border-color); }
+.text-content hr { border: 0; border-top: 1px solid var(--border-color); margin: 2em 0; }
+.text-image-note { color: var(--text-secondary); }
+
+.viewer-stage > .pdf-view {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: auto;
+    background: #d9d6d1;
+}
+.viewer-stage > .pdf-view[data-theme="dark"] { background: #33302d; }
+.pdf-page { display: block; flex: none; background: white; box-shadow: 0 5px 24px rgba(0, 0, 0, 0.2); }
 
 /* ========== 空状态 ========== */
 .empty-state {
