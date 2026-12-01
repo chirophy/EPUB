@@ -55,6 +55,25 @@
 
 输入控件获得焦点时，阅读快捷键不会接管输入。
 
+## Debian 上使用 Docker 部署
+
+服务器需要 Docker Engine 和 Compose 插件。如果已经克隆本仓库，进入仓库的 `docker/` 目录。如果单独部署，可以把 `docker/` 里的 `compose.yaml`、`Dockerfile`、`nginx.conf` 和整个 `site/` 一起复制到服务器的 `/root/epub/`，然后进入 `/root/epub`。以下命令都在 **含有 compose.yaml 的目录** 执行。
+
+```sh
+docker compose up -d --build
+docker compose ps
+curl -I http://127.0.0.1:8755/
+```
+
+首页应返回 `200 OK`。在浏览器访问 `http://服务器IP:8755/`，选择浏览器所在设备上的书籍即可阅读。Compose 服务名为 `reader`，容器名为 `epub-reader`，宿主机和容器端口均为 `8755`。
+
+构建时镜像会标记为 `chirophy/epub:latest`。需要发布到 Docker Hub 时，使用有该仓库写入权限的账号执行以下命令：
+
+```sh
+docker login -u chirophy
+docker compose push reader
+```
+
 ## 阅读进度与本地数据
 
 阅读器使用浏览器的 `localStorage` 保存主题、字号、字体偏好，以及书名、内容指纹、阅读位置、百分比和最后阅读时间。**书籍文件本身不会被持久保存**，所以每次重新打开页面后仍需选择文件。
@@ -108,7 +127,8 @@ pdf-adapter.js     PDF 页面渲染与书签导航
 icon.svg           本地标签页图标
 lib/               解析组件、PDF 字体、CMap 与许可文件
 tests/             Node.js 自动化测试
-AGENT.md           项目说明与修改约定
+docker/            独立部署目录，含 Compose、Dockerfile、Nginx 配置及 site/ 静态文件
+AGENTS.md          项目说明与修改约定
 .gitignore         本地书籍、凭据和临时数据的排除规则
 ```
 

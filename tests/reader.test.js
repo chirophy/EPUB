@@ -28,7 +28,7 @@ class FakeElement {
     getBoundingClientRect() { return { width: 800 }; }
 }
 
-function setup({ displayGate } = {}) {
+function setup({ displayGate, setTimer = () => 1 } = {}) {
     const elements = new Map();
     const storage = new Map();
     const books = [];
@@ -148,10 +148,10 @@ function setup({ displayGate } = {}) {
         books.push(book);
         return book;
     }
-    const context = { document, window, localStorage, ePub, console, setTimeout: () => 1, clearTimeout() {}, Uint8Array, ArrayBuffer };
+    const context = { document, window, localStorage, ePub, console, setTimeout: setTimer, clearTimeout() {}, Uint8Array, ArrayBuffer };
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8'), context);
     ready();
-    return { reader: window.epubReader, books, storage };
+    return { reader: window.epubReader, books, storage, window };
 }
 
 function file(marker, name = 'same.epub') {
@@ -169,6 +169,48 @@ test('invalid replacement keeps the current book and rendition', async () => {
     assert.equal(current.destroyed, false);
     assert.equal(rendition.destroyed, false);
     assert.equal(books[1].destroyed, true);
+});
+
+test('first invalid PDF releases its staging element', async () => {
+    const { reader } = setup();
+    await reader.loadBook(file(0, 'invalid.pdf'));
+    assert.equal(reader.elements.viewer.children.length, 0);
+});
+
+test('a superseded async adapter releases late resources', async () => {
+    const { reader, window } = setup();
+    const original = window.createPdfRendition;
+    let markStarted;
+    let release;
+    const started = new Promise(resolve => { markStarted = resolve; });
+    const gate = new Promise(resolve => { release = resolve; });
+    window.createPdfRendition = async (...args) => {
+        const rendition = await original(...args);
+        markStarted(rendition);
+        await gate;
+        return rendition;
+    };
+    const loading = reader.loadBook(file(1, 'slow.pdf'));
+    const stale = await started;
+    await reader.loadBook(file(2));
+    release();
+    await loading;
+    assert.equal(stale.destroyed, true);
+    assert.equal(stale.book.destroyed, true);
+    assert.equal(reader.elements.viewer.children.length, 1);
+});
+
+test('failed replacement preserves pending EPUB location indexing', async () => {
+    let indexBook;
+    const { reader } = setup({ setTimer(callback, delay) {
+        if (delay === 500) indexBook = callback;
+        return 1;
+    } });
+    await reader.loadBook(file(1));
+    await reader.loadBook(file(0));
+    indexBook();
+    await Promise.resolve();
+    assert.equal(reader.locationsReady, true);
 });
 
 test('old book stays active until replacement display succeeds', async () => {

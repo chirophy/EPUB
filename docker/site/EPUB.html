@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电子书阅读器</title>
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部工具栏 -->
+        <header class="toolbar">
+            <button id="open-file" class="btn">打开书籍</button>
+            <button id="toggle-toc" class="btn">目录</button>
+            <span id="book-title">未选择书籍</span>
+            <div class="toolbar-right">
+                <div class="font-controls">
+                    <button id="font-decrease" class="btn icon-btn" title="减小字号">A−</button>
+                    <span id="font-size-label" title="当前字号">17</span>
+                    <button id="font-increase" class="btn icon-btn" title="增大字号">A+</button>
+                    <button id="font-family-toggle" class="btn font-family-btn" title="切换宋体/黑体">宋体</button>
+                </div>
+                <button id="theme-toggle" class="btn icon-btn" title="切换主题">🌙</button>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <div class="main-content">
+            <!-- 目录面板（抽屉式） -->
+            <aside id="toc-panel" class="toc-panel">
+                <h3>目录</h3>
+                <ul id="toc-list"></ul>
+            </aside>
+            <div id="toc-mask" class="toc-mask"></div>
+
+            <!-- 阅读区域 -->
+            <main class="reader-area">
+                <div id="viewer" class="viewer"></div>
+
+                <!-- 空状态 / 提示 -->
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-icon">📖</div>
+                    <p class="empty-title">打开一本电子书开始阅读</p>
+                    <p class="empty-sub">点击左上角「打开书籍」，或拖入 EPUB、MOBI、AZW3、TXT、PDF、Markdown 文件</p>
+                </div>
+
+                <!-- 加载指示 -->
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p id="loading-text">正在加载书籍…</p>
+                </div>
+
+                <!-- 底部导航与进度 -->
+                <div class="navigation">
+                    <button id="prev-page" class="nav-btn" disabled>← 上一页</button>
+                    <div class="progress-wrap">
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <span id="progress-text">--%</span>
+                    </div>
+                    <button id="next-page" class="nav-btn" disabled>下一页 →</button>
+                </div>
+            </main>
+        </div>
+
+        <!-- 拖拽提示遮罩 -->
+        <div id="drop-overlay" class="drop-overlay">
+            <div class="drop-box">松开以打开电子书或文档</div>
+        </div>
+
+        <!-- 文件选择输入 -->
+        <input type="file" id="file-input" accept=".epub,.mobi,.azw3,.txt,.pdf,.md,.markdown" class="hidden">
+    </div>
+
+    <!-- 本地依赖：epub.js 依赖全局 JSZip，必须先加载 -->
+    <script src="lib/jszip.min.js"></script>
+    <script src="lib/epub.min.js"></script>
+    <script src="lib/foliate-mobi.min.js"></script>
+    <script src="lib/markdown-it.min.js"></script>
+    <script src="lib/pdf.min.js"></script>
+    <script src="mobi-adapter.js"></script>
+    <script src="text-adapter.js"></script>
+    <script src="pdf-adapter.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

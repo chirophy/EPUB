@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EPUB 阅读器">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#9a5d43"/>
+  <path d="M11 17c8-3 15-2 21 2v29c-6-4-13-5-21-2V17Z" fill="#fffaf5"/>
+  <path d="M53 17c-8-3-15-2-21 2v29c6-4 13-5 21-2V17Z" fill="#f2e5d5"/>
+  <path d="M32 19v29M16 24c5-1 9 0 12 2m8 0c3-2 7-3 12-2" fill="none" stroke="#9a5d43" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

@@ -327,15 +327,17 @@
         }
 
         disposeCandidate(candidate) {
-            if (!candidate || candidate.disposed) return;
-            candidate.disposed = true;
+            if (!candidate) return;
             if (candidate.rendition) {
                 try { candidate.rendition.destroy(); } catch (e) { console.warn('渲染器清理失败:', e); }
+                candidate.rendition = null;
             }
             if (candidate.book && typeof candidate.book.destroy === 'function') {
                 try { candidate.book.destroy(); } catch (e) { console.warn('书籍资源清理失败:', e); }
             }
+            candidate.book = null;
             if (candidate.stage) candidate.stage.remove();
+            candidate.stage = null;
         }
 
         async loadBook(file) {
@@ -408,7 +410,7 @@
                     await candidate.rendition.display();
                 }
                 if (token !== this.loadToken) return;
-                this.commitCandidate(candidate, file, token);
+                this.commitCandidate(candidate, file);
             } catch (error) {
                 if (token !== this.loadToken) return;
                 console.error('加载书籍失败:', error);
@@ -418,11 +420,11 @@
                 this.toast('书籍加载失败：' + reason);
             } finally {
                 if (this.pendingCandidate === candidate) this.pendingCandidate = null;
-                if (this.book !== candidate.book) this.disposeCandidate(candidate);
+                if (!candidate.stage || this.currentStage !== candidate.stage) this.disposeCandidate(candidate);
             }
         }
 
-        commitCandidate(candidate, file, token) {
+        commitCandidate(candidate, file) {
             var previous = { book: this.book, rendition: this.rendition, stage: this.currentStage };
             if (this.locationsTimer) {
                 clearTimeout(this.locationsTimer);
@@ -453,7 +455,7 @@
             this.setBookReady(true);
             if (candidate.lastLocation) this.handleRelocation(candidate.lastLocation);
             else this.setProgress(candidate.saved && candidate.saved.percent, true);
-            this.scheduleLocationGeneration(this.book, file, token);
+            this.scheduleLocationGeneration(this.book, file);
             if (candidate.restored) {
                 var progress = this.lastLocation && this.calculateProgress(this.lastLocation);
                 this.toast(progress ? '已恢复到上次的 ' + Math.round(progress.percent) + '%' : '已恢复上次阅读位置');
@@ -565,20 +567,20 @@
             });
         }
 
-        scheduleLocationGeneration(book, file, token) {
+        scheduleLocationGeneration(book, file) {
             if (book.isMobi || book.isText || book.isPdf) return;
             var length = book.spine && book.spine.items ? book.spine.items.length : 0;
             if (file.size > EXACT_LOCATION_MAX_BYTES || length > EXACT_LOCATION_MAX_SPINE) return;
             var self = this;
             this.locationsTimer = setTimeout(function () {
                 self.locationsTimer = null;
-                if (token !== self.loadToken || self.book !== book) return;
+                if (self.book !== book) return;
                 book.locations.generate(1200).then(function () {
-                    if (token !== self.loadToken || self.book !== book) return;
+                    if (self.book !== book) return;
                     self.locationsReady = true;
                     if (self.lastLocation) self.handleRelocation(self.lastLocation);
                 }).catch(function (error) {
-                    if (token === self.loadToken && self.book === book) console.warn('精确进度索引生成失败:', error);
+                    if (self.book === book) console.warn('精确进度索引生成失败:', error);
                 });
             }, 500);
         }
