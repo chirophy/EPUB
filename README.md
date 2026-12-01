@@ -55,24 +55,17 @@
 
 输入控件获得焦点时，阅读快捷键不会接管输入。
 
-## Debian 上使用 Docker 部署
+## 使用 Docker 阅读
 
-服务器需要 Docker Engine 和 Compose 插件。如果已经克隆本仓库，进入仓库的 `docker/` 目录。如果单独部署，可以把 `docker/` 里的 `compose.yaml`、`Dockerfile`、`nginx.conf` 和整个 `site/` 一起复制到服务器的 `/root/epub/`，然后进入 `/root/epub`。以下命令都在 **含有 compose.yaml 的目录** 执行。
-
-```sh
-docker compose up -d --build
-docker compose ps
-curl -I http://127.0.0.1:8755/
-```
-
-首页应返回 `200 OK`。在浏览器访问 `http://服务器IP:8755/`，选择浏览器所在设备上的书籍即可阅读。Compose 服务名为 `reader`，容器名为 `epub-reader`，宿主机和容器端口均为 `8755`。
-
-构建时镜像会标记为 `chirophy/epub:latest`。需要发布到 Docker Hub 时，使用有该仓库写入权限的账号执行以下命令：
+安装 Docker 后，运行以下命令启动阅读器：
 
 ```sh
-docker login -u chirophy
-docker compose push reader
+docker run -d --name epub-reader -p 8755:8755 chirophy/epub:latest
 ```
+
+在浏览器打开 `http://localhost:8755/`。如果容器运行在另一台机器上，将 `localhost` 换成那台机器的 IP 地址或域名。点击 **打开书籍**，选择当前设备上的文件即可阅读。
+
+暂停阅读服务时运行 `docker stop epub-reader`，下次运行 `docker start epub-reader` 即可再次使用。
 
 ## 阅读进度与本地数据
 
