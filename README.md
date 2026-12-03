@@ -60,7 +60,7 @@
 安装 Docker 后，运行以下命令启动阅读器：
 
 ```sh
-docker run -d --name epub-reader -p 8755:8755 chirophy/epub:latest
+docker run -d --name epub-reader --restart unless-stopped -p 8755:8755 chirophy/epub:latest
 ```
 
 在浏览器打开 `http://localhost:8755/`。如果容器运行在另一台机器上，将 `localhost` 换成那台机器的 IP 地址或域名。点击 **打开书籍**，选择当前设备上的文件即可阅读。
